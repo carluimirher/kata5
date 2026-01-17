@@ -11,6 +11,7 @@ import software.ulpgc.kata2.viewmodel.Histogram;
 
 import javax.swing.*;
 import java.awt.*;
+import java.io.IOException;
 
 public class MainFrame extends JFrame {
 
