@@ -12,7 +12,6 @@ public class Main {
         Stream<Movie> movies = new RemoteMovieReader(Main::fromTsv).movies()
                 .filter(m->m.year() > 1900)
                 .filter(m->m.year() < 2025)
-                .limit(10_000);
         Histogram histogram = HistogramBuilder.with(movies)
                 .title("Movies per year")
                 .x("Year")
