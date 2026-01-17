@@ -3,21 +3,48 @@ package software.ulpgc.kata2.tasks;
 import software.ulpgc.kata2.model.Movie;
 import software.ulpgc.kata2.viewmodel.Histogram;
 
-import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.function.Function;
+import java.util.stream.Stream;
 
 public class HistogramBuilder {
-    private final List<Movie> movies;
+    private final Stream<Movie> movies;
+    private final Map<String, String> labels;
 
-    public HistogramBuilder(List<Movie> movies) {
+    public static HistogramBuilder with(Stream<Movie> movies) {
+        if (movies == null) throw new IllegalArgumentException("movies cannot be null");
+        return new HistogramBuilder(movies);
+    }
+
+    private HistogramBuilder(Stream<Movie> movies) {
         this.movies = movies;
+        this.labels = new HashMap<>();
     }
 
     public Histogram build(Function<Movie, Integer> binarize) {
-        Histogram histogram = new Histogram();
-        for (Movie movie : movies) {
-            histogram.put(binarize.apply(movie));
-        }
+        Histogram histogram = new Histogram(labels);
+        movies.map(binarize).forEach(histogram::put);
         return histogram;
+    }
+
+    public HistogramBuilder title(String title) {
+        labels.put("title", title);
+        return this;
+    }
+
+    public HistogramBuilder x(String x) {
+        labels.put("x", x);
+        return this;
+    }
+
+    public HistogramBuilder y(String y) {
+        labels.put("y", y);
+        return this;
+    }
+
+    public HistogramBuilder legend(String legend) {
+        labels.put("legend", legend);
+        return this;
     }
 }

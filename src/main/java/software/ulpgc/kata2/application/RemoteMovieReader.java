@@ -3,8 +3,7 @@ package software.ulpgc.kata2.application;
 import software.ulpgc.kata2.model.Movie;
 import software.ulpgc.kata2.io.MovieReader;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.stream.Stream;
 import java.io.*;
 import java.net.URL;
 import java.net.URLConnection;
@@ -19,7 +18,7 @@ public class RemoteMovieReader implements MovieReader {
     }
 
     @Override
-    public List<Movie> readAll() {
+    public Stream<Movie> movies() {
         try {
             return loadFrom(new URL("https://datasets.imdbws.com/title.basics.tsv.gz"));
         } catch (IOException e) {
@@ -27,39 +26,35 @@ public class RemoteMovieReader implements MovieReader {
         }
     }
 
-    private List<Movie> loadFrom(URL url) throws IOException {
+    private Stream<Movie> loadFrom(URL url) throws IOException {
         return loadFrom(url.openConnection());
     }
 
-    private List<Movie> loadFrom(URLConnection connection) throws IOException {
-        InputStream inputStream = unzip(connection.getInputStream());
-        return loadFrom(inputStream);
+    private Stream<Movie> loadFrom(URLConnection connection) throws IOException {
+        return loadFrom(unzip(connection.getInputStream()));
     }
 
-    private InputStream unzip(InputStream inputStream) throws IOException {
-        return new GZIPInputStream(new BufferedInputStream(inputStream));
+    private Stream<Movie> loadFrom(InputStream inputStream) throws IOException {
+        return loadFrom(toReader(inputStream)).onClose(()->close(inputStream));
     }
 
-    private List<Movie> loadFrom(InputStream inputStream) throws IOException {
-        return loadFrom(toReader(inputStream));
+    private Stream<Movie> loadFrom(BufferedReader reader) {
+        return reader.lines().skip(1).map(deserialize);
+    }
+
+    private void close(InputStream inputStream) {
+        try {
+            inputStream.close();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     private BufferedReader toReader(InputStream inputStream) {
         return new BufferedReader(new InputStreamReader(inputStream));
     }
 
-    private List<Movie> loadFrom(BufferedReader reader) throws IOException {
-        List<Movie> list = new ArrayList<>();
-        reader.readLine();
-        while (true) {
-            String line = reader.readLine();
-            if (line == null) { break;}
-            list.add(toMovie(line));
-        }
-        return list;
-    }
-
-    private Movie toMovie(String line) {
-        return deserialize.apply(line);
+    private InputStream unzip(InputStream inputStream) throws IOException {
+        return new GZIPInputStream(new BufferedInputStream(inputStream));
     }
 }
