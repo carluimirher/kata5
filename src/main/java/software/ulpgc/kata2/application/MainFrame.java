@@ -11,7 +11,6 @@ import software.ulpgc.kata2.viewmodel.Histogram;
 
 import javax.swing.*;
 import java.awt.*;
-import java.io.IOException;
 
 public class MainFrame extends JFrame {
 
@@ -22,6 +21,11 @@ public class MainFrame extends JFrame {
         this.setSize(800, 600);
         this.setLocationRelativeTo(null);
         this.setDefaultCloseOperation(EXIT_ON_CLOSE);
+    }
+
+    public MainFrame display(Histogram histogram) {
+        this.getContentPane().add(chartPanelWith(histogram));
+        return this;
     }
 
     public ChartPanel chartPanelWith(Histogram histogram) { return new ChartPanel(chartFor(histogram));}
@@ -45,10 +49,5 @@ public class MainFrame extends JFrame {
         XYSeries series = new XYSeries(histogram.legend());
         histogram.forEach(b->series.add((double) b, histogram.count(b)));
         return series;
-    }
-
-    public MainFrame display(Histogram histogram) {
-        this.getContentPane().add(chartPanelWith(histogram));
-        return this;
     }
 }
